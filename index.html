@@ -1,0 +1,1447 @@
+<<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tigre D'Ouro Demo</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body{
+  margin:0;
+  background:
+  radial-gradient(circle at top,#2b1a05,#0a0805 45%,#030303);
+  color:#fff;
+  font-family:Arial,sans-serif;
+  overflow-x:hidden;
+}
+
+.app{
+  max-width:1100px;
+  margin:auto;
+  min-height:100vh;
+  padding-bottom:30px;
+}
+
+/* HEADER */
+
+header{
+  min-height:110px;
+  display:flex;
+  align-items:center;
+  gap:15px;
+  padding:15px 20px;
+  background:#050505;
+  border-bottom:1px solid #30240d;
+}
+
+.logo{
+  width:70px;
+  height:70px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:20px;
+  border:2px solid #dca900;
+  background:radial-gradient(circle,#ffe54c,#a96d00 60%,#100d00);
+  box-shadow:0 0 25px #c18a00;
+  font-size:36px;
+}
+
+.brand h1{
+  margin:0;
+  color:#ffd21c;
+  font-size:24px;
+}
+
+.badge{
+  display:inline-block;
+  margin-top:7px;
+  padding:5px 12px;
+  border-radius:5px;
+  border:1px solid #555;
+  color:#aaa;
+  font-size:11px;
+  font-weight:bold;
+}
+
+.balance{
+  margin-left:auto;
+  min-width:270px;
+  padding:12px 20px;
+  text-align:center;
+  border:1px solid #333;
+  border-radius:25px;
+  background:#030303;
+}
+
+.balance small{
+  color:#777;
+  letter-spacing:2px;
+  font-weight:bold;
+}
+
+.balance strong{
+  display:block;
+  margin-top:5px;
+  color:#ffd21c;
+  font-size:26px;
+}
+
+.reset,
+.sound{
+  width:52px;
+  height:52px;
+  border-radius:17px;
+  border:1px solid #555;
+  background:#181818;
+  color:#ffd21c;
+  font-size:24px;
+  cursor:pointer;
+}
+
+.reset:active,
+.sound:active{
+  transform:scale(.9);
+}
+
+/* AVISO */
+
+.notice{
+  margin:20px;
+  padding:15px;
+  text-align:center;
+  border:1px solid #60430d;
+  border-radius:22px;
+  background:#190b07;
+  color:#d6a72e;
+}
+
+/* FORTUNA */
+
+.fortune{
+  margin:0 20px 18px;
+  min-height:105px;
+  padding:18px 25px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  border:1px solid #592b25;
+  border-radius:30px;
+  background:linear-gradient(110deg,#1c0808,#070707);
+}
+
+.tiger{
+  width:70px;
+  height:70px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid #8d690d;
+  border-radius:20px;
+  font-size:36px;
+}
+
+.fortune-info{
+  flex:1;
+}
+
+.fortune-info h2{
+  margin:0;
+  color:#ffc51a;
+}
+
+.fortune-info p{
+  margin:8px 0 0;
+  color:#aaa;
+  font-weight:bold;
+}
+
+.power{
+  text-align:right;
+  color:#aaa;
+}
+
+.power strong{
+  display:block;
+  margin-top:5px;
+  color:#ffd21c;
+  font-size:23px;
+}
+
+/* BARRA */
+
+.progress-box{
+  height:16px;
+  margin:0 20px 20px;
+  padding:3px;
+  border-radius:20px;
+  background:#030303;
+  border:1px solid #333;
+}
+
+.progress{
+  width:0%;
+  height:100%;
+  border-radius:20px;
+  background:linear-gradient(90deg,#ff7900,#ffd21c);
+  box-shadow:0 0 15px #ffad00;
+  transition:width .5s ease;
+}
+
+/* MÁQUINA */
+
+.machine{
+  position:relative;
+  margin:0 20px;
+  padding:25px;
+  border:9px solid #e6bb20;
+  border-radius:48px;
+  background:#070707;
+  box-shadow:
+    0 0 28px rgba(255,194,20,.4),
+    inset 0 0 20px #000;
+}
+
+.reels{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+
+.reel{
+  display:grid;
+  grid-template-rows:repeat(3,1fr);
+  gap:10px;
+}
+
+.cell{
+  min-height:185px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid #34260b;
+  border-radius:22px;
+  background:#000;
+  overflow:hidden;
+  transition:.3s;
+}
+
+.cell.win{
+  border:3px solid #ffd21c;
+  background:rgba(150,105,0,.3);
+  box-shadow:
+    0 0 20px #ffd21c,
+    inset 0 0 35px rgba(255,194,0,.3);
+  transform:scale(1.02);
+}
+
+.symbol{
+  font-size:65px;
+  filter:drop-shadow(0 0 14px currentColor);
+}
+
+.reel.spinning .cell{
+  animation:shake .12s infinite alternate;
+}
+
+@keyframes shake{
+  from{transform:translateY(-5px)}
+  to{transform:translateY(5px)}
+}
+
+/* LINHAS */
+
+.line{
+  position:absolute;
+  z-index:5;
+  display:none;
+  height:7px;
+  border-radius:10px;
+  background:linear-gradient(90deg,#ff1590,#ff4c9e,#ff1590);
+  box-shadow:0 0 10px #ff1590,0 0 25px #ff1590;
+  pointer-events:none;
+}
+
+.machine-footer{
+  display:flex;
+  justify-content:space-between;
+  margin-top:20px;
+  color:#d9b52d;
+  font-size:14px;
+  font-weight:bold;
+}
+
+/* CONTROLES */
+
+.controls{
+  margin:25px 20px 0;
+  padding:23px;
+  border:1px solid #292929;
+  border-radius:35px;
+  background:#080808;
+}
+
+.bet{
+  height:88px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:15px 25px;
+  border:1px solid #3a3a3a;
+  border-radius:25px;
+  background:#151515;
+}
+
+.bet button{
+  width:56px;
+  height:56px;
+  border-radius:50%;
+  border:1px solid #555;
+  background:#101010;
+  color:white;
+  font-size:30px;
+  cursor:pointer;
+}
+
+.bet-info{
+  text-align:center;
+}
+
+.bet-info small{
+  display:block;
+  color:#777;
+  letter-spacing:2px;
+}
+
+.bet-info strong{
+  font-size:25px;
+}
+
+.actions{
+  display:grid;
+  grid-template-columns:1fr 180px 1fr;
+  align-items:center;
+  gap:20px;
+  margin-top:25px;
+}
+
+.action{
+  min-height:100px;
+  border:1px solid #444;
+  border-radius:20px;
+  background:#121212;
+  color:#aaa;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.action.active{
+  border:3px solid #ffd21c;
+  color:#ffd21c;
+  box-shadow:0 0 22px rgba(255,210,28,.5);
+}
+
+.spin{
+  width:180px;
+  height:180px;
+  border-radius:50%;
+  border:9px solid #ffd21c;
+  background:radial-gradient(circle,#554200,#151000 65%);
+  color:#fff;
+  font-size:25px;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 0 30px #aa7b00;
+}
+
+.spin:active{
+  transform:scale(.94);
+}
+
+.spin small{
+  display:block;
+  color:#ffd21c;
+  font-size:13px;
+  margin-bottom:5px;
+}
+
+.result{
+  min-height:30px;
+  margin-top:20px;
+  text-align:center;
+  color:#ffd21c;
+  font-size:20px;
+  font-weight:bold;
+}
+
+/* CARTÃO PRETO */
+
+.card{
+  position:fixed;
+  z-index:100;
+  top:50%;
+  left:50%;
+  width:280px;
+  height:170px;
+  border:2px solid #555;
+  border-radius:20px;
+  background:linear-gradient(135deg,#222,#030303 50%,#191919);
+  box-shadow:0 0 40px #000,0 0 25px rgba(255,210,28,.35);
+  transform:translate(-50%,-50%) scale(.4);
+  opacity:0;
+  pointer-events:none;
+  transition:.3s;
+}
+
+.card.show{
+  opacity:1;
+  transform:translate(-50%,-50%) scale(1);
+  pointer-events:auto;
+}
+
+.chip{
+  position:absolute;
+  top:32px;
+  left:25px;
+  width:45px;
+  height:32px;
+  border-radius:7px;
+  background:linear-gradient(135deg,#f1dc8b,#765a1a);
+}
+
+.card-number{
+  position:absolute;
+  bottom:48px;
+  left:25px;
+  color:#ddd;
+  letter-spacing:3px;
+}
+
+.card-name{
+  position:absolute;
+  bottom:18px;
+  left:25px;
+  color:#777;
+  font-size:11px;
+}
+
+/* MOEDAS */
+
+.coin{
+  position:fixed;
+  z-index:90;
+  top:-60px;
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  border:2px solid #e99a00;
+  background:radial-gradient(circle,#fff5a0 0 15%,#ffd21c 25% 65%,#b66b00 70%);
+  box-shadow:0 0 12px #ffd21c;
+  animation:fall linear forwards;
+  pointer-events:none;
+}
+
+@keyframes fall{
+  from{
+    transform:translateY(-80px) rotate(0deg);
+    opacity:1;
+  }
+  to{
+    transform:translateY(110vh) rotate(900deg);
+    opacity:.1;
+  }
+}
+
+/* MULTIPLICADOR */
+
+.multiplier{
+  position:fixed;
+  z-index:80;
+  top:130px;
+  left:50%;
+  padding:12px 28px;
+  border:2px solid #ffd21c;
+  border-radius:30px;
+  background:#171000;
+  color:#ffd21c;
+  font-size:28px;
+  font-weight:bold;
+  box-shadow:0 0 25px #ffd21c;
+  transform:translateX(-50%) scale(.5);
+  opacity:0;
+  transition:.4s;
+}
+
+.multiplier.show{
+  transform:translateX(-50%) scale(1);
+  opacity:1;
+}
+
+/* MOBILE */
+
+@media(max-width:700px){
+
+  header{
+    padding:10px;
+    gap:8px;
+  }
+
+  .logo{
+    width:58px;
+    height:58px;
+    font-size:29px;
+  }
+
+  .brand h1{
+    font-size:17px;
+  }
+
+  .balance{
+    min-width:145px;
+    padding:8px;
+  }
+
+  .balance small{
+    font-size:8px;
+    letter-spacing:1px;
+  }
+
+  .balance strong{
+    font-size:18px;
+  }
+
+  .reset,
+  .sound{
+    width:43px;
+    height:43px;
+    font-size:19px;
+  }
+
+  .notice{
+    margin:15px 10px;
+    font-size:13px;
+  }
+
+  .fortune{
+    margin:0 10px 15px;
+    padding:14px;
+    gap:10px;
+  }
+
+  .tiger{
+    width:55px;
+    height:55px;
+    font-size:28px;
+  }
+
+  .fortune-info h2{
+    font-size:17px;
+  }
+
+  .fortune-info p{
+    font-size:11px;
+  }
+
+  .power{
+    font-size:11px;
+  }
+
+  .machine{
+    margin:0 7px;
+    padding:14px 9px;
+    border-width:7px;
+    border-radius:33px;
+  }
+
+  .reels{
+    gap:7px;
+  }
+
+  .reel{
+    gap:7px;
+  }
+
+  .cell{
+    min-height:145px;
+    border-radius:16px;
+  }
+
+  .symbol{
+    font-size:45px;
+  }
+
+  .machine-footer{
+    font-size:10px;
+  }
+
+  .controls{
+    margin:20px 7px 0;
+    padding:15px 10px;
+  }
+
+  .actions{
+    grid-template-columns:1fr 1.3fr 1fr;
+    gap:7px;
+  }
+
+  .action{
+    min-height:80px;
+    font-size:12px;
+  }
+
+  .spin{
+    width:125px;
+    height:125px;
+    border-width:7px;
+    font-size:19px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+
+  <div class="logo">🐅</div>
+
+  <div class="brand">
+    <h1>TIGRE D'OURO</h1>
+    <span class="badge">SLOT DEMO</span>
+  </div>
+
+  <div class="balance">
+    <small>CRÉDITOS DEMO</small>
+    <strong id="credits">C$ 10.000,00</strong>
+  </div>
+
+  <button class="reset" id="reset">↻</button>
+  <button class="sound" id="sound">🔊</button>
+
+</header>
+
+<div class="notice">
+  🛡️ Jogo de demonstração virtual. Sem apostas reais ou ganhos em dinheiro.
+</div>
+
+<div class="fortune">
+
+  <div class="tiger">🐅</div>
+
+  <div class="fortune-info">
+    <h2>FORTUNA DO TIGRE</h2>
+    <p id="bonus">Combine 3 símbolos nas 8 linhas</p>
+  </div>
+
+  <div class="power">
+    ⚡ PODER
+    <strong id="power">0%</strong>
+  </div>
+
+</div>
+
+<div class="progress-box">
+  <div class="progress" id="progress"></div>
+</div>
+
+<div class="machine">
+
+  <div class="reels">
+
+    <div class="reel">
+      <div class="cell"><span class="symbol">🔥</span></div>
+      <div class="cell"><span class="symbol">💎</span></div>
+      <div class="cell"><span class="symbol">👑</span></div>
+    </div>
+
+    <div class="reel">
+      <div class="cell"><span class="symbol">💰</span></div>
+      <div class="cell"><span class="symbol">🔥</span></div>
+      <div class="cell"><span class="symbol">🛡️</span></div>
+    </div>
+
+    <div class="reel">
+      <div class="cell"><span class="symbol">💎</span></div>
+      <div class="cell"><span class="symbol">👑</span></div>
+      <div class="cell"><span class="symbol">🔥</span></div>
+    </div>
+
+  </div>
+
+  <div class="line" id="line1"></div>
+  <div class="line" id="line2"></div>
+  <div class="line" id="line3"></div>
+
+  <div class="machine-footer">
+    <span>◆ 3 LINHAS • 9 POSIÇÕES</span>
+    <span>MULTIPLICADOR DEMO</span>
+  </div>
+
+</div>
+
+<div class="controls">
+
+  <div class="bet">
+
+    <button id="minus">−</button>
+
+    <div class="bet-info">
+      <small>APOSTA DEMO</small>
+      <strong id="bet">C$ 50,00</strong>
+    </div>
+
+    <button id="plus">+</button>
+
+  </div>
+
+  <div class="actions">
+
+    <button class="action" id="turbo">
+      ⏩<br>TURBO
+    </button>
+
+    <button class="spin" id="spin">
+      <small>PRESS</small>
+      GIRAR
+    </button>
+
+    <button class="action" id="auto">
+      ↻<br>AUTO
+    </button>
+
+  </div>
+
+  <div class="result" id="result">
+    NENHUMA COMBINAÇÃO
+  </div>
+
+</div>
+
+</div>
+
+<!-- CARTÃO PRETO -->
+<div class="card" id="card">
+
+  <div class="chip"></div>
+
+  <div class="card-number">
+    •••• •••• •••• 0000
+  </div>
+
+  <div class="card-name">
+    CRÉDITOS DEMO
+  </div>
+
+</div>
+
+<div class="multiplier" id="multiplier">
+  3X
+</div>
+
+<script>
+
+/* ===============================
+   VARIÁVEIS
+================================ */
+
+let credits = 10000;
+let bet = 50;
+let power = 0;
+let spinning = false;
+let turbo = false;
+let auto = false;
+let soundOn = true;
+
+let audio = null;
+let spinTimer = null;
+
+const symbols = [
+  "🔥",
+  "👑",
+  "💰",
+  "💎",
+  "🛡️",
+  "🎁",
+  "⭐",
+  "🪙",
+  "🐯"
+];
+
+const cells = [
+  ...document.querySelectorAll(".cell")
+];
+
+const reels = [
+  ...document.querySelectorAll(".reel")
+];
+
+/* ===============================
+   ÁUDIO
+================================ */
+
+function initAudio(){
+
+  if(!audio){
+
+    audio = new(
+      window.AudioContext ||
+      window.webkitAudioContext
+    )();
+
+  }
+
+  if(audio.state === "suspended"){
+    audio.resume();
+  }
+
+}
+
+function tone(freq,duration,type="sine",volume=.07){
+
+  if(!soundOn) return;
+
+  initAudio();
+
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+
+  osc.type = type;
+
+  osc.frequency.setValueAtTime(
+    freq,
+    audio.currentTime
+  );
+
+  gain.gain.setValueAtTime(
+    volume,
+    audio.currentTime
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    .001,
+    audio.currentTime + duration
+  );
+
+  osc.connect(gain);
+  gain.connect(audio.destination);
+
+  osc.start();
+
+  osc.stop(
+    audio.currentTime + duration
+  );
+
+}
+
+/* SOM LONGO DO GIRO */
+
+function startSpinSound(){
+
+  if(!soundOn) return;
+
+  initAudio();
+
+  stopSpinSound();
+
+  let i = 0;
+
+  const notes = [
+    120,
+    145,
+    170,
+    200,
+    240,
+    280
+  ];
+
+  spinTimer = setInterval(()=>{
+
+    tone(
+      notes[i % notes.length],
+      .2,
+      "square",
+      .035
+    );
+
+    i++;
+
+  },170);
+
+}
+
+function stopSpinSound(){
+
+  if(spinTimer){
+
+    clearInterval(spinTimer);
+
+    spinTimer = null;
+
+  }
+
+}
+
+/* SOM DAS PARADAS */
+
+function reelStopSound(){
+
+  tone(300,.2,"square",.06);
+
+  setTimeout(()=>{
+    tone(210,.28,"square",.05);
+  },180);
+
+}
+
+/* SOM DE VITÓRIA LONGO */
+
+function victorySound(){
+
+  const melody = [
+    [392,0],
+    [494,200],
+    [587,400],
+    [659,600],
+    [784,800],
+    [988,1000],
+    [1174,1250]
+  ];
+
+  melody.forEach(note=>{
+
+    setTimeout(()=>{
+
+      tone(
+        note[0],
+        .5,
+        "sine",
+        .09
+      );
+
+    },note[1]);
+
+  });
+
+}
+
+/* SOM DE PERDA */
+
+function loseSound(){
+
+  tone(230,.4,"triangle",.05);
+
+  setTimeout(()=>{
+    tone(170,.6,"triangle",.04);
+  },350);
+
+}
+
+/* ===============================
+   UTILIDADES
+================================ */
+
+function money(value){
+
+  return "C$ " +
+  value.toLocaleString("pt-BR",{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  });
+
+}
+
+function update(){
+
+  document.getElementById("credits")
+    .textContent = money(credits);
+
+  document.getElementById("bet")
+    .textContent = money(bet);
+
+  document.getElementById("power")
+    .textContent = power+"%";
+
+  document.getElementById("progress")
+    .style.width = power+"%";
+
+}
+
+/* ===============================
+   BOTÃO +10.000
+================================ */
+
+document.getElementById("reset").onclick = ()=>{
+
+  credits += 10000;
+
+  update();
+
+  initAudio();
+
+  tone(700,.4,"sine",.07);
+
+  document.getElementById("result")
+    .textContent =
+    "+ C$ 10.000,00 CRÉDITOS DEMO";
+
+};
+
+/* ===============================
+   SOM ON/OFF
+================================ */
+
+document.getElementById("sound").onclick = ()=>{
+
+  soundOn = !soundOn;
+
+  document.getElementById("sound")
+    .textContent = soundOn ? "🔊" : "🔇";
+
+  if(soundOn){
+
+    initAudio();
+
+    tone(700,.5,"sine",.07);
+
+  }else{
+
+    stopSpinSound();
+
+  }
+
+};
+
+/* ===============================
+   APOSTA
+================================ */
+
+document.getElementById("minus").onclick = ()=>{
+
+  bet = Math.max(50,bet-50);
+
+  update();
+
+};
+
+document.getElementById("plus").onclick = ()=>{
+
+  bet += 50;
+
+  update();
+
+};
+
+/* ===============================
+   TURBO
+================================ */
+
+document.getElementById("turbo").onclick = ()=>{
+
+  turbo = !turbo;
+
+  document.getElementById("turbo")
+    .classList.toggle("active",turbo);
+
+  initAudio();
+
+  tone(turbo?800:300,.2);
+
+};
+
+/* ===============================
+   AUTO
+================================ */
+
+document.getElementById("auto").onclick = ()=>{
+
+  auto = !auto;
+
+  document.getElementById("auto")
+    .classList.toggle("active",auto);
+
+  if(auto){
+
+    document.getElementById("result")
+      .textContent = "AUTO ATIVADO";
+
+    if(!spinning){
+      spin();
+    }
+
+  }else{
+
+    document.getElementById("result")
+      .textContent = "AUTO DESATIVADO";
+
+  }
+
+};
+
+/* ===============================
+   SÍMBOLOS
+================================ */
+
+function randomSymbol(){
+
+  return symbols[
+    Math.floor(Math.random()*symbols.length)
+  ];
+
+}
+
+function randomize(){
+
+  cells.forEach(cell=>{
+
+    cell.querySelector(".symbol")
+      .textContent = randomSymbol();
+
+  });
+
+}
+
+/* ===============================
+   LIMPAR LINHAS
+================================ */
+
+function clearWin(){
+
+  document.querySelectorAll(".line")
+    .forEach(line=>{
+      line.style.display="none";
+    });
+
+  cells.forEach(cell=>{
+    cell.classList.remove("win");
+  });
+
+}
+
+/* ===============================
+   VERIFICAÇÃO
+================================ */
+
+function check(){
+
+  const wins = [];
+
+  const rows = [
+    [0,1,2],
+    [3,4,5],
+    [6,7,8]
+  ];
+
+  rows.forEach((row,index)=>{
+
+    const a = cells[row[0]]
+      .querySelector(".symbol").textContent;
+
+    const b = cells[row[1]]
+      .querySelector(".symbol").textContent;
+
+    const c = cells[row[2]]
+      .querySelector(".symbol").textContent;
+
+    if(a===b && b===c){
+
+      wins.push({
+        row:index,
+        indexes:row
+      });
+
+    }
+
+  });
+
+  return wins;
+
+}
+
+/* ===============================
+   LINHAS
+================================ */
+
+function drawLines(wins){
+
+  wins.forEach(win=>{
+
+    win.indexes.forEach(index=>{
+      cells[index].classList.add("win");
+    });
+
+    const line =
+      document.getElementById(
+        "line"+(win.row+1)
+      );
+
+    line.style.display="block";
+
+    line.style.left="3%";
+    line.style.right="3%";
+
+    line.style.top =
+      (16.5 + win.row*33.5)+"%";
+
+  });
+
+}
+
+/* ===============================
+   MOEDAS
+================================ */
+
+function coins(){
+
+  for(let i=0;i<40;i++){
+
+    const coin =
+      document.createElement("div");
+
+    coin.className="coin";
+
+    coin.style.left =
+      Math.random()*100+"vw";
+
+    coin.style.animationDuration =
+      (1.5+Math.random()*2.5)+"s";
+
+    coin.style.animationDelay =
+      Math.random()*.8+"s";
+
+    document.body.appendChild(coin);
+
+    setTimeout(()=>{
+      coin.remove();
+    },5000);
+
+  }
+
+}
+
+/* ===============================
+   CARTÃO
+================================ */
+
+function showCard(){
+
+  const card =
+    document.getElementById("card");
+
+  card.classList.add("show");
+
+  setTimeout(()=>{
+
+    card.classList.remove("show");
+
+  },3500);
+
+}
+
+document.getElementById("card").onclick = ()=>{
+
+  document.getElementById("card")
+    .classList.remove("show");
+
+};
+
+/* ===============================
+   MULTIPLICADOR
+================================ */
+
+function showMultiplier(){
+
+  const multiplier =
+    document.getElementById("multiplier");
+
+  multiplier.classList.add("show");
+
+  setTimeout(()=>{
+
+    multiplier.classList.remove("show");
+
+  },3000);
+
+}
+
+/* ===============================
+   GIRO
+================================ */
+
+function spin(){
+
+  if(spinning) return;
+
+  if(credits < 100){
+
+    document.getElementById("result")
+      .textContent =
+      "CRÉDITOS DEMO INSUFICIENTES";
+
+    return;
+
+  }
+
+  spinning = true;
+
+  clearWin();
+
+  credits -= 100;
+
+  power += 25;
+
+  if(power > 100){
+    power = 100;
+  }
+
+  update();
+
+  document.getElementById("result")
+    .textContent =
+    "RODADA EM ANDAMENTO...";
+
+  initAudio();
+
+  startSpinSound();
+
+  reels.forEach(reel=>{
+    reel.classList.add("spinning");
+  });
+
+  const duration =
+    turbo ? 700 : 1400;
+
+  const interval =
+    setInterval(()=>{
+
+      randomize();
+
+    },turbo?65:100);
+
+  /* PRIMEIRA COLUNA */
+
+  setTimeout(()=>{
+
+    reels[0].classList.remove("spinning");
+
+    reelStopSound();
+
+  },duration);
+
+  /* SEGUNDA COLUNA */
+
+  setTimeout(()=>{
+
+    reels[1].classList.remove("spinning");
+
+    reelStopSound();
+
+  },duration+400);
+
+  /* TERCEIRA COLUNA */
+
+  setTimeout(()=>{
+
+    reels[2].classList.remove("spinning");
+
+    reelStopSound();
+
+    clearInterval(interval);
+
+    finish();
+
+  },duration+800);
+
+}
+
+/* ===============================
+   FINAL
+================================ */
+
+function finish(){
+
+  spinning = false;
+
+  stopSpinSound();
+
+  const wins = check();
+
+  if(wins.length > 0){
+
+    drawLines(wins);
+
+    document.getElementById("result")
+      .textContent =
+      "COMBINAÇÃO DEMO!";
+
+    document.getElementById("bonus")
+      .textContent =
+      "🔥 BÔNUS MULTIPLICADOR x"+wins.length;
+
+    coins();
+
+    showCard();
+
+    victorySound();
+
+  }else{
+
+    document.getElementById("result")
+      .textContent =
+      "NENHUMA COMBINAÇÃO";
+
+    loseSound();
+
+  }
+
+  if(power >= 100){
+
+    showMultiplier();
+
+    document.getElementById("bonus")
+      .textContent =
+      "🔥 MULTIPLICADOR DEMO x3";
+
+  }
+
+  if(auto){
+
+    setTimeout(()=>{
+
+      if(auto){
+        spin();
+      }
+
+    },1800);
+
+  }
+
+}
+
+/* ===============================
+   BOTÃO GIRAR
+================================ */
+
+document.getElementById("spin").onclick = ()=>{
+
+  initAudio();
+
+  spin();
+
+};
+
+/* INÍCIO */
+
+update();
+
+</script>
+
+</body>
+</html>
